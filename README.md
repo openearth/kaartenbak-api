@@ -68,17 +68,33 @@ node --env-file=.env --enable-source-maps dist/server.js   # http://localhost:80
 
 ### Docker
 
+The API reads a single `DATO_API_TOKEN`, so each DatoCMS project needs its own
+instance. `docker-compose.yml` runs the same image twice, each with its own env file:
+
+| Service | DatoCMS project | Env file | Host port |
+|---|---|---|---|
+| `nl2120` | NL2120 | `.env.nl2120` | `127.0.0.1:8080` |
+| `rws` | openearth-rws-viewer | `.env.rws` | `127.0.0.1:8081` |
+
 ```bash
-cp .env.example .env      # fill in the values; never bake secrets into the image
+cp .env.example .env.nl2120   # fill in the values; never bake secrets into the image
+cp .env.example .env.rws
+chmod 600 .env.nl2120 .env.rws
 docker compose up -d --build
 curl http://127.0.0.1:8080/healthz
-docker compose logs -f
+curl http://127.0.0.1:8081/healthz
+docker compose logs -f rws
 ```
 
+Each env file needs `DATO_API_TOKEN` (for that project), its own
+`SYNC_LAYER_API_TOKEN` (for example `openssl rand -hex 32`) and the `MAILJET_*`
+values. `DATO_API_KEY_*` and `GEONETWORK_API_*` are not used by the server.
+
 The image runs `node dist/server.js` on Node 24 as the non-root `node` user, with
-production dependencies only. `docker-compose.yml` binds the port to `127.0.0.1`
+production dependencies only. `docker-compose.yml` binds the ports to `127.0.0.1`
 only, so the API is reachable through the reverse proxy and not directly.
-An example nginx configuration is in `docs/nginx-kaartenbak-api.conf`.
+An example nginx configuration with one site per instance is in
+`docs/nginx-kaartenbak-api.conf`.
 
 > **Warning:** a self-hosted instance with production credentials writes to the
 > real GeoNetwork catalogues and sends real error emails when its sync endpoints

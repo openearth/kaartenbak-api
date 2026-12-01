@@ -1,20 +1,28 @@
+x-kaartenbak-api: &kaartenbak-api
+  build: .
+  image: kaartenbak-api:local
+  restart: unless-stopped
+  # Give running background sync jobs time to finish on restart.
+  stop_grace_period: 5m
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+# One instance per DatoCMS project: the API reads a single DATO_API_TOKEN.
+# Ports are bound to 127.0.0.1 only, so they are reachable through nginx only.
 services:
-  kaartenbak-api:
-    build: .
-    image: kaartenbak-api:latest
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      PORT: 8080
-    # Only reachable from the host (nginx); never publish on 0.0.0.0.
+  nl2120:
+    <<: *kaartenbak-api
+    env_file: .env.nl2120
     ports:
       - "127.0.0.1:8080:8080"
-    # Give running background sync jobs time to finish on restart.
-    stop_grace_period: 5m
-    read_only: true
-    tmpfs:
-      - /tmp
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
+
+  rws:
+    <<: *kaartenbak-api
+    env_file: .env.rws
+    ports:
+      - "127.0.0.1:8081:8080"

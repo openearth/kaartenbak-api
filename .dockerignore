@@ -1,0 +1,13 @@
+.git
+.github
+.netlify
+.sync-local
+.env
+.env.*
+node_modules
+dist
+docs
+tests
+*.md
+Dockerfile
+docker-compose.yml

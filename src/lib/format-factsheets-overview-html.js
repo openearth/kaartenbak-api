@@ -1,5 +1,5 @@
 export function formatFactsheetOverviewHTML(factsheets) {
-  return (html = /* html */ `
+  return /* html */ `
   <!DOCTYPE html>
   <html>
   <head>
@@ -20,5 +20,5 @@ export function formatFactsheetOverviewHTML(factsheets) {
     </ul>
   </body>
   </html>
-  `)
+  `
 }

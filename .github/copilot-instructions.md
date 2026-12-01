@@ -35,6 +35,11 @@ Utility code is in `src/lib/`. Standalone maintenance scripts are in `src/script
 # Start local dev server (API available at http://localhost:8080)
 npm run dev          # wraps: netlify dev -p 8080
 
+# Standalone server (Node 24, used by the Docker image)
+npm run build        # esbuild bundle src/server.js -> dist/server.js (needed: source uses extensionless imports)
+npm start            # node dist/server.js
+docker compose up -d --build
+
 # Maintenance scripts (no server required)
 npm run sync-external-metadata   # sync external metadata to GeoNetwork
 npm run report                   # report dead WMS layer links via email

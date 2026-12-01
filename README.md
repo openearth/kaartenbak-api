@@ -4,7 +4,7 @@ API layer on top of [Kaartenbak CMS](https://ihm-kaarten-bak.admin.datocms.com/)
 
 ## Run locally 
 
-- **Prerequisites:** [Node.js](https://nodejs.org/) (18 or later recommended).
+- **Prerequisites:** [Node.js](https://nodejs.org/) 24 LTS (see `.nvmrc`).
 
 ```bash
 git clone <repository-url>
@@ -44,6 +44,46 @@ Scripts do not require the dev server. Run them from the project root:
 npm run sync-external-metadata
 npm run report
 ```
+
+## Run as a standalone server (Docker)
+
+The handlers in `src/api` can also run outside Netlify. `src/server.js` is a small
+Node HTTP server that maps requests to the handlers:
+
+| Path | Handler |
+|---|---|
+| `/` | `src/api/index.js` |
+| `/api/<name>` (also `/.netlify/functions/<name>`) | `src/api/<name>.js` |
+| `/api/*-background` | Answers `202` immediately and keeps running the handler, like Netlify background functions |
+| `/healthz` | Returns `ok` (container health check) |
+
+The source uses extensionless imports, which plain Node ESM cannot resolve, so
+`npm run build` bundles the source into `dist/server.js` with esbuild (npm packages
+stay external), as Netlify does.
+
+```bash
+npm run build
+node --env-file=.env --enable-source-maps dist/server.js   # http://localhost:8080
+```
+
+### Docker
+
+```bash
+cp .env.example .env      # fill in the values; never bake secrets into the image
+docker compose up -d --build
+curl http://127.0.0.1:8080/healthz
+docker compose logs -f
+```
+
+The image runs `node dist/server.js` on Node 24 as the non-root `node` user, with
+production dependencies only. `docker-compose.yml` binds the port to `127.0.0.1`
+only, so the API is reachable through the reverse proxy and not directly.
+An example nginx configuration is in `docs/nginx-kaartenbak-api.conf`.
+
+> **Warning:** a self-hosted instance with production credentials writes to the
+> real GeoNetwork catalogues and sends real error emails when its sync endpoints
+> are called. Use a different `SYNC_LAYER_API_TOKEN` per environment and do not
+> point DatoCMS webhooks at a test instance unless that is intended.
 
 ## Test sync locally without GeoNetwork
 

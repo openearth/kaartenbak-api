@@ -1,0 +1,20 @@
+services:
+  kaartenbak-api:
+    build: .
+    image: kaartenbak-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 8080
+    # Only reachable from the host (nginx); never publish on 0.0.0.0.
+    ports:
+      - "127.0.0.1:8080:8080"
+    # Give running background sync jobs time to finish on restart.
+    stop_grace_period: 5m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
